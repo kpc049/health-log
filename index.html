@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Health Log">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Health Log</title>
+</head>
+<body>
+
+  <header class="topbar">
+    <button id="back-btn" class="back-btn" type="button" hidden>‹ Back</button>
+    <h1 id="title">Health Log</h1>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section id="view-home" class="view">
+      <div id="export-reminder" class="banner" hidden>
+        <span id="export-reminder-text">You haven't backed up in a while.</span>
+        <button type="button" class="btn small" data-go="backup">Back up now</button>
+      </div>
+
+      <div id="ongoing"></div>
+
+      <div class="big-actions">
+        <button type="button" class="big-btn headache" data-go="headache">
+          <span class="big-icon">⚡</span><span>Headache</span>
+        </button>
+        <button type="button" class="big-btn symptom" data-go="symptom">
+          <span class="big-icon">✎</span><span>Symptom note</span>
+        </button>
+        <button type="button" class="big-btn checkin" data-go="checkin">
+          <span class="big-icon">☾</span><span id="checkin-btn-label">Evening check-in</span>
+        </button>
+      </div>
+
+      <h2 class="section-title">Today</h2>
+      <div id="today-list" class="entry-list"></div>
+    </section>
+
+    <!-- ============ HEADACHE FORM ============ -->
+    <section id="view-headache" class="view form" hidden>
+      <label class="field-label" for="h-start">Started</label>
+      <input id="h-start" type="datetime-local" class="input">
+      <div class="quick-row">
+        <button type="button" class="chip" data-start-ago="0">Now</button>
+        <button type="button" class="chip" data-start-ago="15">−15 min</button>
+        <button type="button" class="chip" data-start-ago="30">−30 min</button>
+        <button type="button" class="chip" data-start-ago="60">−1 h</button>
+      </div>
+
+      <div class="field-label">Severity (0 = none, 10 = worst)</div>
+      <div id="h-severity" class="chips severity-grid" data-single></div>
+
+      <div class="field-label">Triggers / what was going on</div>
+      <div id="h-triggers" class="chips wrap"></div>
+
+      <label class="field-label" for="h-note">Note</label>
+      <textarea id="h-note" class="input" rows="3" placeholder="Optional. Tap the 🎤 on the keyboard to dictate."></textarea>
+
+      <label class="field-label" for="h-end">Ended <span class="muted">(leave empty if it's still going)</span></label>
+      <input id="h-end" type="datetime-local" class="input">
+      <div class="quick-row">
+        <button type="button" class="chip" id="h-end-now">Ended now</button>
+        <button type="button" class="chip" id="h-end-clear">Still going</button>
+      </div>
+
+      <button type="button" class="btn danger-outline" id="h-delete" hidden>Delete this headache</button>
+      <div class="save-bar"><button type="button" class="btn primary huge" id="h-save">Save headache</button></div>
+    </section>
+
+    <!-- ============ SYMPTOM FORM ============ -->
+    <section id="view-symptom" class="view form" hidden>
+      <div class="field-label">What are you noticing?</div>
+      <div id="s-tags" class="chips wrap"></div>
+
+      <label class="field-label" for="s-note">Note</label>
+      <textarea id="s-note" class="input" rows="4" placeholder="Tap the 🎤 on the keyboard to dictate."></textarea>
+
+      <label class="field-label" for="s-time">Time</label>
+      <input id="s-time" type="datetime-local" class="input">
+
+      <button type="button" class="btn danger-outline" id="s-delete" hidden>Delete this note</button>
+      <div class="save-bar"><button type="button" class="btn primary huge" id="s-save">Save note</button></div>
+    </section>
+
+    <!-- ============ EVENING CHECK-IN ============ -->
+    <section id="view-checkin" class="view form" hidden>
+      <label class="field-label" for="c-date">Day</label>
+      <input id="c-date" type="date" class="input">
+
+      <div class="field-label">Hours of sleep last night</div>
+      <div class="stepper" id="c-sleep" data-step="0.5" data-min="0" data-max="16" data-unit="h"></div>
+
+      <div class="field-label">Energy</div>
+      <div id="c-energy" class="chips rating-row" data-single></div>
+      <div class="field-label">Focus</div>
+      <div id="c-focus" class="chips rating-row" data-single></div>
+      <div class="field-label">Mood</div>
+      <div id="c-mood" class="chips rating-row" data-single></div>
+      <div class="field-label">Physical recovery</div>
+      <div id="c-recovery" class="chips rating-row" data-single></div>
+
+      <div class="field-label">Did you work out?</div>
+      <div id="c-workout" class="chips two-col" data-single></div>
+
+      <div class="field-label">Time spent today <span class="muted">(rough is fine)</span></div>
+      <div class="time-row"><span>Paracosm</span><div class="stepper" id="c-paracosm" data-step="0.5" data-min="0" data-max="24" data-unit="h"></div></div>
+      <div class="time-row"><span>Video games</span><div class="stepper" id="c-games" data-step="0.5" data-min="0" data-max="24" data-unit="h"></div></div>
+      <div class="time-row"><span>Football</span><div class="stepper" id="c-football" data-step="0.5" data-min="0" data-max="24" data-unit="h"></div></div>
+      <div class="time-row"><span>Other hobbies</span><div class="stepper" id="c-hobbies" data-step="0.5" data-min="0" data-max="24" data-unit="h"></div></div>
+
+      <label class="field-label" for="c-note">Note</label>
+      <textarea id="c-note" class="input" rows="2" placeholder="Optional"></textarea>
+
+      <button type="button" class="btn danger-outline" id="c-delete" hidden>Delete this check-in</button>
+      <div class="save-bar"><button type="button" class="btn primary huge" id="c-save">Save check-in</button></div>
+    </section>
+
+    <!-- ============ CALENDAR ============ -->
+    <section id="view-calendar" class="view" hidden>
+      <div class="cal-head">
+        <button type="button" class="btn icon" id="cal-prev" aria-label="Previous month">‹</button>
+        <div id="cal-month" class="cal-month"></div>
+        <button type="button" class="btn icon" id="cal-next" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="cal-grid" class="cal-grid"></div>
+      <div class="legend">
+        <span><i class="lg-headache"></i>Headache (stronger red = worse)</span>
+        <span><i class="lg-symptom"></i>Symptom note</span>
+        <span><i class="lg-checkin"></i>Check-in</span>
+      </div>
+      <p id="cal-summary" class="muted center"></p>
+      <h2 class="section-title" id="day-title"></h2>
+      <div id="day-list" class="entry-list"></div>
+    </section>
+
+    <!-- ============ DOCTOR REPORT ============ -->
+    <section id="view-report" class="view" hidden>
+      <div id="report"></div>
+      <button type="button" class="btn wide no-print" id="print-btn">Print / save as PDF</button>
+    </section>
+
+    <!-- ============ BACKUP ============ -->
+    <section id="view-backup" class="view" hidden>
+      <div class="card">
+        <p id="backup-status" class="backup-status"></p>
+        <button type="button" class="btn primary huge" id="export-btn">Export (save CSV files)</button>
+        <p class="muted small">On iPhone: tap Export, then choose <b>Save to Files</b> → <b>iCloud Drive</b>.</p>
+      </div>
+
+      <div class="card">
+        <label class="btn huge" for="import-file">Import / restore backup</label>
+        <input id="import-file" type="file" accept=".csv,text/csv" multiple hidden>
+        <p class="muted small">Pick the CSV files from a previous export (you can select all three at once). Existing entries are kept; entries with the same ID are replaced.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Your custom triggers</h2>
+        <div id="custom-triggers" class="chips wrap"></div>
+        <p class="muted small">Tap one to remove it from the list (past headaches keep it).</p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Danger zone</h2>
+        <button type="button" class="btn danger-outline" id="wipe-btn">Delete ALL data on this phone</button>
+      </div>
+      <p class="muted small center">Everything is stored only on this device. Nothing is sent anywhere.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-go="home" class="tab active"><span>⌂</span>Log</button>
+    <button type="button" data-go="calendar" class="tab"><span>▦</span>Calendar</button>
+    <button type="button" data-go="report" class="tab"><span>⚕</span>Doctor report</button>
+    <button type="button" data-go="backup" class="tab"><span>⇅</span>Backup</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
